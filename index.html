@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Stakes Selection Mock Exam - Grade 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Academic Branding & Typography - Forced to Times New Roman globally */
+        :root {
+            --primary-navy: #1B365D;
+            --accent-crimson: #8B0000;
+            --paper-bg: #FDFBF7;
+            --subtle-border: #E5E7EB;
+        }
+        
+        * {
+            font-family: "Times New Roman", Times, serif !important;
+        }
+
+        body {
+            background-color: #D1D5DB;
+            color: #111827;
+        }
+        .academic-card {
+            background-color: var(--paper-bg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-top: 8px solid var(--primary-navy);
+        }
+        .header-gradient {
+            background: linear-gradient(135deg, var(--primary-navy), #2C5282);
+            border-bottom: 4px solid var(--accent-crimson);
+        }
+        
+        /* Interactive Radio Buttons */
+        .option-container input[type="radio"] {
+            display: none;
+        }
+        .option-container label {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--subtle-border);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            font-size: 1.25rem;
+        }
+        .option-container input[type="radio"]:checked + label {
+            border-color: var(--primary-navy);
+            background-color: #EBF8FF;
+            box-shadow: inset 0 0 0 1px var(--primary-navy);
+        }
+        .option-container input[type="radio"]:hover:not(:checked) + label {
+            border-color: #9CA3AF;
+            background-color: #F3F4F6;
+        }
+        .bubble {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--primary-navy);
+            border-radius: 50%;
+            margin-right: 1rem;
+            font-weight: bold;
+            color: var(--primary-navy);
+        }
+        .option-container input[type="radio"]:checked + label .bubble {
+            background-color: var(--primary-navy);
+            color: white;
+        }
+
+        /* Animations */
+        .progress-bar { transition: width 1s linear; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Print formatting */
+        @media print {
+            body { background: white; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- GLOBAL HEADER -->
+    <header class="header-gradient py-4 px-6 shadow-md flex justify-between items-center z-10 hidden" id="examHeader">
+        <div class="text-white">
+            <h1 class="text-2xl font-bold tracking-wide">CEFR A2–B1 High-Stakes Selection</h1>
+            <p class="text-lg text-blue-200 mt-1" id="studentDisplay">Student: ...</p>
+        </div>
+        <div class="text-right flex space-x-4 md:space-x-8">
+            <div class="bg-blue-900 bg-opacity-60 px-4 py-2 rounded border border-blue-400 text-center">
+                <p class="text-sm uppercase tracking-wider text-blue-200">Question Timer</p>
+                <p class="text-2xl font-bold text-yellow-300 transition-colors duration-300" id="qTimerDisplay">00:45</p>
+            </div>
+            <div class="bg-blue-900 bg-opacity-60 px-4 py-2 rounded border border-blue-400 text-center">
+                <p class="text-sm uppercase tracking-wider text-blue-200">Total Time</p>
+                <p class="text-2xl font-bold text-white" id="gTimerDisplay">30:00</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="flex-grow flex items-center justify-center p-4">
+
+        <!-- 1. REGISTRATION PORTAL -->
+        <div id="landingPage" class="academic-card w-full max-w-2xl rounded-xl p-8 transform transition-all duration-500">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-extrabold text-[#1B365D] mb-2 uppercase tracking-wide border-b-2 border-[#8B0000] inline-block pb-2">Digital Answer Sheet</h1>
+                <h2 class="text-2xl text-gray-700 italic mt-4">Grade 4 Thai Bilingual Mock Exam</h2>
+                <div class="my-6 text-left bg-gray-50 p-6 rounded border border-gray-200 shadow-sm text-gray-700 text-lg">
+                    <p><strong>Instructions:</strong></p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li>You have exactly <strong>30 minutes</strong> to complete 40 questions.</li>
+                        <li>Each question has a strict <strong>45-second timer</strong>. The page will auto-advance.</li>
+                        <li>You may use the 'Previous' button to go back if time permits overall.</li>
+                        <li>Read the passage/context on the left, and answer on the right.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <form id="startForm" class="space-y-6 max-w-md mx-auto">
+                <div>
+                    <label class="block text-xl font-bold text-[#1B365D] mb-2">Student Name:</label>
+                    <input type="text" id="studentName" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1B365D] focus:border-[#1B365D] text-lg" placeholder="e.g., Natcha K.">
+                </div>
+                <div>
+                    <label class="block text-xl font-bold text-[#1B365D] mb-2">Student Number:</label>
+                    <input type="text" id="studentId" required class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1B365D] focus:border-[#1B365D] text-lg" placeholder="e.g., 6500123">
+                </div>
+                <button type="submit" class="w-full bg-[#1B365D] hover:bg-[#2C5282] text-white font-bold py-4 px-6 rounded-lg text-xl shadow-lg transform transition hover:scale-105 uppercase tracking-wider mt-4">
+                    Begin Examination
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. EXAM INTERFACE -->
+        <div id="examPage" class="hidden w-full max-w-6xl h-full flex flex-col fade-in">
+            <!-- Progress Indicators -->
+            <div class="w-full bg-gray-300 h-3 rounded-t-xl overflow-hidden shadow-inner">
+                <div id="progressBar" class="bg-[#8B0000] h-3 progress-bar" style="width: 0%"></div>
+            </div>
+            
+            <div class="academic-card rounded-b-xl p-6 md:p-8 flex-grow flex flex-col shadow-2xl bg-white">
+                
+                <div class="flex justify-between items-center mb-6 border-b-2 border-gray-100 pb-4">
+                    <h2 class="text-3xl font-bold text-[#1B365D]" id="questionNumberDisplay">Question 1 of 40</h2>
+                    <span class="bg-[#1B365D] text-white text-sm font-semibold px-4 py-1 rounded-full tracking-wider uppercase shadow" id="categoryDisplay">Grammar Accuracy</span>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-10 flex-grow">
+                    
+                    <!-- Left Column: Rich Context (Passages, Tables, Images) -->
+                    <div id="passageContainer" class="hidden lg:w-1/2 bg-[#FDFBF7] p-8 rounded-xl border-2 border-[#E5E7EB] shadow-sm overflow-y-auto">
+                        <h3 class="text-2xl font-bold text-[#8B0000] mb-4 border-b border-[#E5E7EB] pb-2" id="passageTitle">Reference Context</h3>
+                        <div id="passageContent" class="text-xl leading-relaxed text-gray-800 space-y-4">
+                            <!-- Injected Context -->
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Question & Interactive Options -->
+                    <div id="questionContainer" class="w-full flex flex-col justify-center">
+                        <!-- Dynamic Visual Header -->
+                        <div id="visualContainer" class="mb-6 text-center hidden">
+                            <!-- SVG Injected Here -->
+                        </div>
+                        
+                        <p class="text-2xl font-bold text-gray-900 mb-8 leading-normal" id="questionText">Loading question...</p>
+                        
+                        <div class="space-y-4" id="optionsForm">
+                            <!-- Injected Options -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Bar -->
+                <div class="mt-10 pt-6 border-t-2 border-gray-100 flex justify-between items-center">
+                    <button id="prevBtn" class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition shadow-sm disabled:opacity-40 text-lg">
+                        &larr; Previous
+                    </button>
+                    <button id="submitEarlyBtn" class="px-6 py-2 bg-red-50 text-red-700 font-bold rounded-lg hover:bg-red-100 transition border border-red-200 hidden md:block text-lg">
+                        Submit Early
+                    </button>
+                    <button id="nextBtn" class="px-8 py-3 bg-[#1B365D] text-white font-bold rounded-lg hover:bg-[#2C5282] transition shadow-md text-xl">
+                        Next Question &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. GRADING REPORT & ANALYTICS -->
+        <div id="resultPage" class="hidden academic-card w-full max-w-5xl rounded-xl p-10 shadow-2xl fade-in">
+            <div class="text-center border-b-4 border-[#1B365D] pb-6 mb-8">
+                <h1 class="text-4xl font-extrabold text-[#1B365D] uppercase tracking-widest mb-2">Official Grading Report</h1>
+                <p class="text-2xl text-gray-700 italic" id="resultStudentInfo">Student: ...</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-10 mb-10">
+                <!-- Overall Score Visualization -->
+                <div class="w-full md:w-1/3 flex flex-col items-center justify-center bg-gray-50 p-8 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-500 uppercase tracking-wide mb-4">Total Score</h3>
+                    <div class="relative w-48 h-48">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-gray-200" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            <path id="scoreCircle" class="text-[#8B0000] transition-all duration-1000 ease-out" stroke-dasharray="0, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-5xl font-black text-[#1B365D]" id="totalScoreText">0/40</span>
+                            <span class="text-2xl font-bold text-gray-500 mt-1" id="percentageText">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Domain Blueprint Breakdown -->
+                <div class="w-full md:w-2/3 flex flex-col justify-center space-y-6">
+                    <h3 class="text-2xl font-bold text-gray-800 border-b pb-2">Domain Blueprint Analysis</h3>
+                    
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-gray-700 text-lg">Section A: Grammar Accuracy (18 pts)</span>
+                            <span class="font-bold text-[#1B365D] text-lg" id="scoreGrammar">0/18</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-blue-600 h-3 rounded-full transition-all duration-1000" id="barGrammar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-gray-700 text-lg">Section B: Cloze in Context (14 pts)</span>
+                            <span class="font-bold text-[#1B365D] text-lg" id="scoreCloze">0/14</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-indigo-500 h-3 rounded-full transition-all duration-1000" id="barCloze" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-gray-700 text-lg">Section C: Reading Context (8 pts)</span>
+                            <span class="font-bold text-[#1B365D] text-lg" id="scoreReading">0/8</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-green-600 h-3 rounded-full transition-all duration-1000" id="barReading" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI-Simulated Detailed Section-by-Section Diagnostic Feedback -->
+            <div class="bg-[#FDFBF7] p-8 rounded-xl border-2 border-[#E5E7EB] mb-8">
+                <h3 class="text-3xl font-bold text-[#1B365D] mb-6 uppercase tracking-wide border-b-2 border-gray-200 pb-3">Section-by-Section Academic Feedback</h3>
+                
+                <div id="detailedAnalysisContainer" class="flex flex-col space-y-6">
+                    <!-- Dynamic Section Feedback will be injected here -->
+                </div>
+            </div>
+
+            <!-- Itemized Rationale View -->
+            <div class="bg-white p-8 rounded-xl border-2 border-[#E5E7EB] mb-8 overflow-x-auto">
+                <h3 class="text-3xl font-bold text-[#1B365D] mb-6 uppercase tracking-wide border-b-2 border-gray-200 pb-3">Itemized Cross-Check & Rationale</h3>
+                <table class="w-full text-left border-collapse text-lg">
+                    <thead class="bg-[#1B365D] text-white">
+                        <tr>
+                            <th class="p-4 border border-[#1B365D]">Item</th>
+                            <th class="p-4 border border-[#1B365D]">Section</th>
+                            <th class="p-4 border border-[#1B365D]">Student Answer</th>
+                            <th class="p-4 border border-[#1B365D]">Correct Key</th>
+                            <th class="p-4 border border-[#1B365D]">Status</th>
+                            <th class="p-4 border border-[#1B365D]">Academic Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rationaleTableBody">
+                        <!-- Dynamic Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center">
+                <button id="downloadReportBtn" class="bg-[#1B365D] hover:bg-[#2C5282] text-white font-bold py-4 px-8 rounded-lg text-xl shadow-lg transform transition hover:scale-105 inline-flex items-center">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Download Full Academic Report (.doc)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Invisible DIV for Word Document HTML generation -->
+    <div id="wordExportTemplate" style="display: none;"></div>
+
+    <script>
+        // --- CONTENT DATA ARCHITECTURE ---
+        
+        // Inline SVGs to ensure single-file reliability
+        const SVGS = {
+            clock: `<svg viewBox="0 0 24 24" fill="none" stroke="#1B365D" stroke-width="2" class="w-32 h-32 mx-auto"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+            book: `<svg viewBox="0 0 24 24" fill="none" stroke="#2C5282" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-32 h-32 mx-auto"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="16" y2="14"></line></svg>`,
+            sun: `<svg viewBox="0 0 24 24" fill="none" stroke="#D69E2E" stroke-width="2" class="w-32 h-32 mx-auto"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`,
+            bus: `<svg viewBox="0 0 24 24" fill="none" stroke="#1B365D" stroke-width="2" class="w-32 h-32 mx-auto"><rect x="2" y="6" width="20" height="12" rx="2" ry="2"></rect><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>`
+        };
+
+        const CONTEXT_BLOCKS = {
+            passageA: { title: "Passage A (A2): My Routine", html: "Every morning, I <b>[19]</b> up at six o’clock. I <b>[20]</b> my teeth and eat breakfast. At 7:00, I go to school <b>[21]</b> bus. My friend sits next to me, and we <b>[22]</b> English together." },
+            passageB: { title: "Passage B (A2): Night Market", html: "Last Saturday, we went to the night market. I <b>[23]</b> grilled corn. It was delicious and not too <b>[24]</b>. While my dad <b>[25]</b> for the food, my sister and I <b>[26]</b> at the toy shop." },
+            passageC: { title: "Passage C (B1): Trip to Chiang Mai", html: "Last month, my family and I <b>[27]</b> to Chiang Mai for a holiday. We went by plane because it <b>[28]</b> faster than driving. We <b>[29]</b> a famous mountain temple and climbed many steps. At an elephant sanctuary (Thai: ศูนย์ช้าง), I had <b>[32]</b> seen elephants so close before. We were <b>[30]</b> to feed the elephants bananas. I think Chiang Mai is one of <b>[31]</b> most beautiful cities in Thailand." },
+            messages: { title: "Reading: Text Messages", html: "<div class='bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 rounded shadow-sm'><strong>Message 1:</strong> Hi! I’m at the library. I’m doing my science project now. Can you bring my notebook at 4:30? Thanks!</div><div class='bg-gray-100 border-l-4 border-gray-400 p-4 rounded shadow-sm'><strong>Message 2:</strong> Sorry, I can’t. I’m taking my little brother to the clinic. I will call you later.</div>" },
+            timetable: { title: "Reading: After-School Timetable", html: `<table class="w-full text-left border-collapse text-lg"><thead class="bg-[#1B365D] text-white"><tr><th class="p-3 border border-[#1B365D]">Day</th><th class="p-3 border border-[#1B365D]">Activity</th><th class="p-3 border border-[#1B365D]">Time</th></tr></thead><tbody><tr class="bg-gray-50"><td class="p-3 border border-gray-300">Monday</td><td class="p-3 border border-gray-300">English Club</td><td class="p-3 border border-gray-300">13:00–14:00</td></tr><tr><td class="p-3 border border-gray-300">Tuesday</td><td class="p-3 border border-gray-300">Art</td><td class="p-3 border border-gray-300">13:00–14:00</td></tr><tr class="bg-gray-50"><td class="p-3 border border-gray-300">Wednesday</td><td class="p-3 border border-gray-300">Science Lab</td><td class="p-3 border border-gray-300">13:00–14:00</td></tr><tr><td class="p-3 border border-gray-300">Thursday</td><td class="p-3 border border-gray-300">Music</td><td class="p-3 border border-gray-300">13:00–14:00</td></tr></tbody></table>` },
+            zoo: { title: "Reading: Zoo Sign", html: `<div class="border-4 border-[#8B0000] bg-yellow-50 p-6 text-center shadow-lg transform rotate-1 rounded-xl"><h2 class="text-[#8B0000] text-3xl font-black uppercase tracking-widest mb-4 border-b-2 border-red-200 inline-block">Zoo Rules</h2><p class="text-2xl font-bold text-gray-900 mb-2">Visitors must be quiet.</p><p class="text-2xl font-bold text-gray-900">Visitors must not feed the animals.</p></div>` }
+        };
+
+        const QUESTIONS = [
+            // SECTION A: Grammar
+            { q: "She has ____ umbrella because it is raining.", opt: ["a", "an", "the", "—"], ans: 1, rat: "umbrella begins with a vowel sound", cat: "A", vis: SVGS.sun },
+            { q: "I saw ____ elephant at the zoo yesterday.", opt: ["a", "an", "the", "—"], ans: 1, rat: "elephant begins with a vowel sound", cat: "A" },
+            { q: "There aren’t ____ apples in the basket.", opt: ["some", "any", "much", "a"], ans: 1, rat: "any is used in negative sentences", cat: "A" },
+            { q: "How ____ students are in your class?", opt: ["much", "many", "any", "some"], ans: 1, rat: "many is used with countable plural nouns", cat: "A", vis: SVGS.book },
+            { q: "My father ____ to work every day.", opt: ["go", "goes", "is going", "went"], ans: 1, rat: "every day indicates present simple, 3rd person requires -es", cat: "A" },
+            { q: "Listen! The baby ____ .", opt: ["cry", "cries", "is crying", "cried"], ans: 2, rat: "Listen! indicates an action happening right now (present continuous)", cat: "A" },
+            { q: "We ____ a nice movie last night.", opt: ["watch", "watched", "are watching", "have watch"], ans: 1, rat: "last night indicates past simple", cat: "A" },
+            { q: "While I ____ my homework, my brother played games.", opt: ["do", "did", "was doing", "am doing"], ans: 2, rat: "While + past continuous for an ongoing past action", cat: "A" },
+            { q: "I have lived here ____ 2020.", opt: ["for", "since", "from", "at"], ans: 1, rat: "since is used with a specific point in time (year)", cat: "A" },
+            { q: "Nina hasn’t finished her lunch ____ .", opt: ["already", "just", "yet", "ever"], ans: 2, rat: "yet is used in present perfect negative for unfinished actions", cat: "A" },
+            { q: "The cat is ____ the box.", opt: ["in", "on", "at", "to"], ans: 0, rat: "in indicates being inside something", cat: "A" },
+            { q: "We meet ____ Monday morning.", opt: ["at", "in", "on", "by"], ans: 2, rat: "on is used before days of the week", cat: "A", vis: SVGS.clock },
+            { q: "This bag is ____ than that bag.", opt: ["heavy", "heavier", "heaviest", "more heavy"], ans: 1, rat: "comparative adjective form (-er + than)", cat: "A" },
+            { q: "That is the ____ story in the book.", opt: ["fun", "funnier", "funniest", "more fun"], ans: 2, rat: "superlative adjective form (the + -est)", cat: "A" },
+            { q: "You ____ eat in the library. It’s a rule.", opt: ["must", "mustn’t", "should", "might"], ans: 1, rat: "mustn't expresses prohibition/rule", cat: "A" },
+            { q: "If it rains, we ____ inside.", opt: ["play", "played", "will play", "plays"], ans: 2, rat: "First conditional: If + present simple, will + base verb", cat: "A", vis: SVGS.sun },
+            { q: "I was tired, ____ I went to bed early.", opt: ["because", "so", "but", "or"], ans: 1, rat: "so indicates consequence/result", cat: "A" },
+            { q: "This is the girl ____ helped me.", opt: ["which", "who", "where", "what"], ans: 1, rat: "who is the relative pronoun for people", cat: "A" },
+            // SECTION B: Cloze
+            { q: "Choose the best word for blank (19).", opt: ["get", "gets", "got", "getting"], ans: 0, rat: "I + base verb (present routine)", cat: "B", ctx: "passageA" },
+            { q: "Choose the best word for blank (20).", opt: ["brush", "brushes", "brushed", "brushing"], ans: 0, rat: "I + base verb", cat: "B", ctx: "passageA" },
+            { q: "Choose the best word for blank (21).", opt: ["by", "on", "in", "at"], ans: 0, rat: "by bus (method of transport)", cat: "B", ctx: "passageA", vis: SVGS.bus },
+            { q: "Choose the best word for blank (22).", opt: ["study", "studies", "studied", "studying"], ans: 0, rat: "we + base verb", cat: "B", ctx: "passageA" },
+            { q: "Choose the best word for blank (23).", opt: ["buy", "bought", "buys", "buying"], ans: 1, rat: "past tense (Last Saturday)", cat: "B", ctx: "passageB" },
+            { q: "Choose the best word for blank (24).", opt: ["cheap", "expensive", "tired", "late"], ans: 1, rat: "context: food quality/price", cat: "B", ctx: "passageB" },
+            { q: "Choose the best word for blank (25).", opt: ["waited", "was waiting", "is waiting", "wait"], ans: 1, rat: "While + past continuous", cat: "B", ctx: "passageB" },
+            { q: "Choose the best word for blank (26).", opt: ["look", "were looking", "looks", "looked"], ans: 1, rat: "past continuous for simultaneous past actions", cat: "B", ctx: "passageB" },
+            { q: "Choose the best word for blank (27).", opt: ["go", "went", "gone", "going"], ans: 1, rat: "past simple (Last month)", cat: "B", ctx: "passageC" },
+            { q: "Choose the best word for blank (28).", opt: ["is", "was", "were", "be"], ans: 1, rat: "past state", cat: "B", ctx: "passageC" },
+            { q: "Choose the best word for blank (29).", opt: ["visit", "visited", "visits", "visiting"], ans: 1, rat: "past action", cat: "B", ctx: "passageC" },
+            { q: "Choose the best word for blank (30).", opt: ["allow", "allowed", "allowing", "allows"], ans: 1, rat: "passive voice (were allowed)", cat: "B", ctx: "passageC" },
+            { q: "Choose the best word for blank (31).", opt: ["a", "an", "the", "—"], ans: 2, rat: "superlative requires 'the'", cat: "B", ctx: "passageC" },
+            { q: "Choose the best word for blank (32).", opt: ["never", "ever", "already", "yet"], ans: 0, rat: "had never seen (past perfect negative experience)", cat: "B", ctx: "passageC" },
+            // SECTION C: Reading Context
+            { q: "Message: 'I’m at the library. Can you bring my notebook at 4:30?' Where is the writer?", opt: ["At home", "At the library", "At the clinic", "At the park"], ans: 1, rat: "Explicitly stated in message", cat: "C", ctx: "messages" },
+            { q: "What does the writer ask you to bring?", opt: ["A notebook", "An umbrella", "A football", "A ticket"], ans: 0, rat: "Explicitly stated: 'bring my notebook'", cat: "C", ctx: "messages", vis: SVGS.book },
+            { q: "From the timetable, what time does the English Club start?", opt: ["12:30", "13:00", "15:00", "15:30"], ans: 1, rat: "Locate English Club on Monday row", cat: "C", ctx: "timetable", vis: SVGS.clock },
+            { q: "From the timetable, which activity is on Wednesday?", opt: ["Music", "Art", "Science Lab", "Football"], ans: 2, rat: "Read Wednesday row", cat: "C", ctx: "timetable" },
+            { q: "If you finish homework early, you can join the club. This sentence is an example of ____.", opt: ["past simple", "first conditional", "comparative", "present continuous"], ans: 1, rat: "If + present structure", cat: "C", ctx: "timetable" },
+            { q: "Zoo sign: 'Visitors must be quiet. They must not feed the animals.' What does 'must not' mean?", opt: ["It is a suggestion", "It is allowed", "It is prohibited", "It is possible"], ans: 2, rat: "must not = strict prohibition", cat: "C", ctx: "zoo" },
+            { q: "In 'animals that were rescued', the word 'that' is a ____.", opt: ["preposition", "relative pronoun", "article", "adjective"], ans: 1, rat: "functions to introduce relative clause", cat: "C", ctx: "zoo" },
+            { q: "If visitors follow the rules, the animals will feel ____.", opt: ["safe", "hungry", "angry", "lost"], ans: 0, rat: "Directly mapped from context intention", cat: "C", ctx: "zoo" }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let studentProfile = { name: "", id: "" };
+        let userAnswers = new Array(40).fill(null);
+        let currentIdx = 0;
+        
+        let timeGlobal = 1800; // 30 minutes
+        let timeQuestion = 45; // 45 seconds per item
+        let intervalGlobal;
+        let intervalQuestion;
+
+        const UI = {
+            landing: document.getElementById('landingPage'),
+            exam: document.getElementById('examPage'),
+            result: document.getElementById('resultPage'),
+            header: document.getElementById('examHeader'),
+            form: document.getElementById('startForm'),
+            qText: document.getElementById('questionText'),
+            options: document.getElementById('optionsForm'),
+            qNum: document.getElementById('questionNumberDisplay'),
+            cat: document.getElementById('categoryDisplay'),
+            progressBar: document.getElementById('progressBar'),
+            gTimer: document.getElementById('gTimerDisplay'),
+            qTimer: document.getElementById('qTimerDisplay'),
+            prevBtn: document.getElementById('prevBtn'),
+            nextBtn: document.getElementById('nextBtn'),
+            submitBtn: document.getElementById('submitEarlyBtn'),
+            ctxContainer: document.getElementById('passageContainer'),
+            ctxTitle: document.getElementById('passageTitle'),
+            ctxContent: document.getElementById('passageContent'),
+            visContainer: document.getElementById('visualContainer'),
+            qContainer: document.getElementById('questionContainer')
+        };
+
+        // --- CONTROLLER LOGIC ---
+        UI.form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            studentProfile.name = document.getElementById('studentName').value;
+            studentProfile.id = document.getElementById('studentId').value;
+            
+            document.getElementById('studentDisplay').innerText = `Student: ${studentProfile.name} | ID: ${studentProfile.id}`;
+            
+            UI.landing.classList.add('hidden');
+            UI.exam.classList.remove('hidden');
+            UI.header.classList.remove('hidden');
+            
+            startAssessment();
+        });
+
+        function startAssessment() {
+            renderItem(0);
+            
+            intervalGlobal = setInterval(() => {
+                timeGlobal--;
+                let m = Math.floor(timeGlobal / 60).toString().padStart(2, '0');
+                let s = (timeGlobal % 60).toString().padStart(2, '0');
+                UI.gTimer.innerText = `${m}:${s}`;
+                
+                // Color warning
+                if(timeGlobal <= 300) UI.gTimer.classList.add('text-red-400', 'animate-pulse');
+                
+                if (timeGlobal <= 0) processSubmission();
+            }, 1000);
+
+            resetQuestionTimer();
+        }
+
+        function resetQuestionTimer() {
+            clearInterval(intervalQuestion);
+            timeQuestion = 45;
+            updateQTimerUI();
+            
+            intervalQuestion = setInterval(() => {
+                timeQuestion--;
+                updateQTimerUI();
+                
+                if (timeQuestion <= 0) {
+                    recordAnswer();
+                    if (currentIdx < 39) {
+                        currentIdx++;
+                        renderItem(currentIdx);
+                        resetQuestionTimer();
+                    } else {
+                        processSubmission();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateQTimerUI() {
+            let s = timeQuestion.toString().padStart(2, '0');
+            UI.qTimer.innerText = `00:${s}`;
+            
+            if (timeQuestion <= 10) {
+                UI.qTimer.classList.remove('text-yellow-300');
+                UI.qTimer.classList.add('text-red-500', 'animate-pulse');
+            } else {
+                UI.qTimer.classList.add('text-yellow-300');
+                UI.qTimer.classList.remove('text-red-500', 'animate-pulse');
+            }
+        }
+
+        function renderItem(index) {
+            const data = QUESTIONS[index];
+            
+            UI.qNum.innerText = `Question ${index + 1} of 40`;
+            UI.progressBar.style.width = `${((index + 1) / 40) * 100}%`;
+            
+            // Set Category Label
+            let catName = "Section A: Grammar";
+            if(data.cat === "B") catName = "Section B: Cloze";
+            if(data.cat === "C") catName = "Section C: Reading";
+            UI.cat.innerText = catName;
+
+            // Handle Context Injection
+            if (data.ctx && CONTEXT_BLOCKS[data.ctx]) {
+                UI.ctxContainer.classList.remove('hidden');
+                UI.ctxContainer.classList.add('lg:w-1/2', 'block');
+                UI.qContainer.classList.remove('w-full');
+                UI.qContainer.classList.add('lg:w-1/2');
+                UI.ctxTitle.innerText = CONTEXT_BLOCKS[data.ctx].title;
+                UI.ctxContent.innerHTML = CONTEXT_BLOCKS[data.ctx].html;
+            } else {
+                UI.ctxContainer.classList.add('hidden');
+                UI.ctxContainer.classList.remove('lg:w-1/2', 'block');
+                UI.qContainer.classList.remove('lg:w-1/2');
+                UI.qContainer.classList.add('w-full');
+            }
+
+            // Handle Visuals
+            if (data.vis) {
+                UI.visContainer.classList.remove('hidden');
+                UI.visContainer.innerHTML = data.vis;
+            } else {
+                UI.visContainer.classList.add('hidden');
+            }
+
+            // Render Question & Options
+            UI.qText.innerHTML = data.q;
+            UI.options.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            data.opt.forEach((optText, i) => {
+                const isChecked = userAnswers[index] === i ? 'checked' : '';
+                UI.options.innerHTML += `
+                    <div class="option-container">
+                        <input type="radio" id="opt${i}" name="qOption" value="${i}" ${isChecked}>
+                        <label for="opt${i}">
+                            <span class="bubble">${labels[i]}</span>
+                            ${optText}
+                        </label>
+                    </div>
+                `;
+            });
+
+            // Button State
+            UI.prevBtn.disabled = index === 0;
+            if (index === 39) {
+                UI.nextBtn.innerHTML = 'Submit Examination &rarr;';
+                UI.nextBtn.classList.replace('bg-[#1B365D]', 'bg-green-700');
+                UI.nextBtn.classList.replace('hover:bg-[#2C5282]', 'hover:bg-green-800');
+            } else {
+                UI.nextBtn.innerHTML = 'Next Question &rarr;';
+                UI.nextBtn.classList.replace('bg-green-700', 'bg-[#1B365D]');
+                UI.nextBtn.classList.replace('hover:bg-green-800', 'hover:bg-[#2C5282]');
+            }
+        }
+
+        function recordAnswer() {
+            const selected = document.querySelector('input[name="qOption"]:checked');
+            if (selected) userAnswers[currentIdx] = parseInt(selected.value);
+        }
+
+        // --- NAVIGATION LISTENERS ---
+        UI.nextBtn.addEventListener('click', () => {
+            recordAnswer();
+            if (currentIdx < 39) {
+                currentIdx++;
+                renderItem(currentIdx);
+                resetQuestionTimer(); 
+            } else {
+                processSubmission();
+            }
+        });
+
+        UI.prevBtn.addEventListener('click', () => {
+            recordAnswer();
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderItem(currentIdx);
+                resetQuestionTimer();
+            }
+        });
+
+        UI.submitBtn.addEventListener('click', () => {
+            if(confirm("Are you certain you want to submit your exam early?")) {
+                recordAnswer();
+                processSubmission();
+            }
+        });
+
+        // --- DIAGNOSTICS & EXPORT ---
+        function getSectionFeedback(section, pct) {
+            let status = pct >= 75 ? "Strength" : (pct >= 50 ? "Developing" : "Area for Improvement");
+            let howTo = "";
+            let evaluation = "";
+
+            if (section === "A") { // Grammar
+                if (pct >= 75) {
+                    evaluation = "Excellent mastery of grammatical rules. Student demonstrates strong foundational skills.";
+                    howTo = "Continue practicing advanced grammar (perfect tenses, conditionals) to reach the B1/B2 threshold.";
+                } else if (pct >= 50) {
+                    evaluation = "Moderate understanding of grammar, but lacks consistency in applying specific rules.";
+                    howTo = "Review foundational rules: present/past simple tenses, articles, and comparatives. Practice with targeted grammar worksheets focusing on one rule at a time.";
+                } else {
+                    evaluation = "Needs significant intervention in basic English grammar accuracy.";
+                    howTo = "Focus heavily on foundational sentence structures. Re-teach subject-verb agreement and basic verb tenses using visual timelines.";
+                }
+            } else if (section === "B") { // Cloze
+                if (pct >= 75) {
+                    evaluation = "Highly proficient at using surrounding context to deduce missing vocabulary and grammar.";
+                    howTo = "Read longer, more complex B1-level texts to expand vocabulary and contextual understanding.";
+                } else if (pct >= 50) {
+                    evaluation = "Adequate ability to use context clues, but struggles with nuanced vocabulary distinctions.";
+                    howTo = "When answering, read the whole paragraph first before looking at the choices. Look for specific clue words (e.g., 'yesterday' indicates past tense).";
+                } else {
+                    evaluation = "Struggles to connect surrounding context to the missing word.";
+                    howTo = "Practice basic prediction exercises. Read a sentence aloud and ask the student to guess the missing word before giving them options.";
+                }
+            } else { // Reading
+                if (pct >= 75) {
+                    evaluation = "Strong functional literacy and ability to extract data from real-world texts.";
+                    howTo = "Start reading short English articles or news to challenge inference and main-idea comprehension skills.";
+                } else if (pct >= 50) {
+                    evaluation = "Able to extract some information but misses specific details in complex formatting.";
+                    howTo = "Practice scanning documents (like schedules, signs, or short texts) specifically for keywords. Underline important details like times and dates.";
+                } else {
+                    evaluation = "Difficulty comprehending functional texts and extracting correct data.";
+                    howTo = "Focus on reading basic, everyday functional texts (signs, short emails, daily schedules). Ask simple 'Wh-' questions (Who, What, When, Where) after reading.";
+                }
+            }
+
+            return { status, evaluation, howTo };
+        }
+
+        function processSubmission() {
+            clearInterval(intervalGlobal);
+            clearInterval(intervalQuestion);
+            UI.exam.classList.add('hidden');
+            UI.header.classList.add('hidden');
+            UI.result.classList.remove('hidden');
+            
+            buildDiagnosticReport();
+        }
+
+        function buildDiagnosticReport() {
+            let stats = {
+                A: { correct: 0, total: 18, name: "Grammar Accuracy" },
+                B: { correct: 0, total: 14, name: "Cloze in Context" },
+                C: { correct: 0, total: 8, name: "Reading Context" },
+                total: 0
+            };
+
+            let tableRows = '';
+
+            QUESTIONS.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.ans;
+                if (isCorrect) {
+                    stats.total++;
+                    stats[q.cat].correct++;
+                }
+
+                const studentSelection = userAnswers[i] !== null ? q.opt[userAnswers[i]] : 'Omitted';
+                const correctSelection = q.opt[q.ans];
+                const rowColor = isCorrect ? '#059669' : '#DC2626'; // Green vs Red
+                const statusLabel = isCorrect ? '✓ Correct' : '✗ Incorrect';
+
+                tableRows += `
+                    <tr>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px; text-align: center;">${i + 1}</td>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px; text-align: center;">Sec ${q.cat}</td>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px; font-weight: bold; color: ${rowColor};">${studentSelection}</td>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px;">${correctSelection}</td>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px; font-weight: bold; color: ${rowColor}; text-align: center;">${statusLabel}</td>
+                        <td style="border: 1px solid #D1D5DB; padding: 12px; font-style: italic; color: #4B5563;">${q.rat}</td>
+                    </tr>
+                `;
+            });
+
+            // Update UI with Table Rows
+            document.getElementById('rationaleTableBody').innerHTML = tableRows;
+
+            // Update Circle/Totals
+            const pctTotal = Math.round((stats.total / 40) * 100);
+            document.getElementById('resultStudentInfo').innerText = `Student: ${studentProfile.name} | Reg. No: ${studentProfile.id}`;
+            document.getElementById('totalScoreText').innerText = `${stats.total}/40`;
+            document.getElementById('percentageText').innerText = `${pctTotal}%`;
+            
+            setTimeout(() => {
+                document.getElementById('scoreCircle').style.strokeDasharray = `${pctTotal}, 100`;
+            }, 100);
+
+            // Calculate Section Percentages
+            const pctA = (stats.A.correct / stats.A.total) * 100;
+            const pctB = (stats.B.correct / stats.B.total) * 100;
+            const pctC = (stats.C.correct / stats.C.total) * 100;
+
+            document.getElementById('scoreGrammar').innerText = `${stats.A.correct}/18 (${Math.round(pctA)}%)`;
+            document.getElementById('barGrammar').style.width = `${pctA}%`;
+            
+            document.getElementById('scoreCloze').innerText = `${stats.B.correct}/14 (${Math.round(pctB)}%)`;
+            document.getElementById('barCloze').style.width = `${pctB}%`;
+            
+            document.getElementById('scoreReading').innerText = `${stats.C.correct}/8 (${Math.round(pctC)}%)`;
+            document.getElementById('barReading').style.width = `${pctC}%`;
+
+            // Build Detailed Section-by-Section Analysis
+            const sectionData = [
+                { id: "A", name: "Section A: Grammar Accuracy", stats: stats.A, pct: pctA },
+                { id: "B", name: "Section B: Cloze in Context", stats: stats.B, pct: pctB },
+                { id: "C", name: "Section C: Reading Context", stats: stats.C, pct: pctC }
+            ];
+
+            let detailedAnalysisHTML = "";
+            let exportAnalysisHTML = "";
+
+            sectionData.forEach(sec => {
+                let fb = getSectionFeedback(sec.id, sec.pct);
+                
+                // Styling based on performance
+                let colorClasses = sec.pct >= 75 ? "bg-green-50 border-green-300 text-green-900" : (sec.pct >= 50 ? "bg-yellow-50 border-yellow-300 text-yellow-900" : "bg-red-50 border-red-300 text-red-900");
+                let iconStr = sec.pct >= 75 ? "✓ Strength" : (sec.pct >= 50 ? "★ Developing Area" : "⚠ Area for Improvement");
+
+                // HTML for the UI
+                detailedAnalysisHTML += `
+                    <div class="p-6 rounded-lg border-2 ${colorClasses} shadow-sm">
+                        <div class="flex justify-between items-center mb-3 border-b border-current pb-2">
+                            <h4 class="font-bold text-2xl uppercase tracking-wide">${sec.name}</h4>
+                            <span class="text-xl font-bold border-2 border-current px-3 py-1 rounded">${sec.stats.correct}/${sec.stats.total} (${Math.round(sec.pct)}%)</span>
+                        </div>
+                        <p class="font-bold text-xl mb-3 flex items-center">${iconStr}</p>
+                        <p class="mb-4 text-lg"><strong>Performance Evaluation:</strong> ${fb.evaluation}</p>
+                        <div class="mt-4 pt-4 border-t border-current">
+                            <p class="font-bold text-lg mb-1">How to Improve:</p>
+                            <p class="text-lg italic bg-white bg-opacity-50 p-3 rounded border border-current">${fb.howTo}</p>
+                        </div>
+                    </div>
+                `;
+
+                // HTML for the Word Export
+                exportAnalysisHTML += `
+                    <div style="margin-bottom: 25px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; page-break-inside: avoid;">
+                        <h3 style="margin-top: 0; color: #1B365D; border-bottom: 1px solid #ccc; padding-bottom: 5px;">${sec.name} &mdash; Score: ${sec.stats.correct}/${sec.stats.total} (${Math.round(sec.pct)}%)</h3>
+                        <p style="font-size: 14pt;"><strong>Status:</strong> ${iconStr}</p>
+                        <p style="font-size: 12pt;"><strong>Performance Evaluation:</strong> ${fb.evaluation}</p>
+                        <p style="font-size: 12pt;"><strong>Actionable Recommendation (How to Improve):</strong> ${fb.howTo}</p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('detailedAnalysisContainer').innerHTML = detailedAnalysisHTML;
+
+            // Generate Word Blob Template
+            const htmlExportString = `
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000;">
+                    <h1 style="color: #1B365D; text-align: center; border-bottom: 2px solid #8B0000; padding-bottom: 10px; font-size: 24pt;">High-Stakes Selection Mock Exam Report</h1>
+                    <h2 style="font-size: 16pt;">Examinee Information</h2>
+                    <p style="font-size: 12pt;"><strong>Name:</strong> ${studentProfile.name}</p>
+                    <p style="font-size: 12pt;"><strong>Student Number:</strong> ${studentProfile.id}</p>
+                    <p style="font-size: 12pt;"><strong>Assessment Date:</strong> ${new Date().toLocaleDateString()}</p>
+                    
+                    <h2 style="font-size: 16pt; margin-top: 20px;">Cumulative Performance</h2>
+                    <p style="font-size: 14pt;"><strong>Total Score:</strong> ${stats.total} / 40 (${pctTotal}%)</p>
+
+                    <h2 style="font-size: 16pt; margin-top: 30px;">Detailed Section-by-Section Diagnostic Analysis</h2>
+                    ${exportAnalysisHTML}
+
+                    <h2 style="font-size: 16pt; margin-top: 30px;">Itemized Cross-Check & Rationale</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11pt; page-break-inside: auto;">
+                        <tr style="background-color: #1B365D; color: white;">
+                            <th style="border: 1px solid #000; padding: 8px;">Item</th>
+                            <th style="border: 1px solid #000; padding: 8px;">Section</th>
+                            <th style="border: 1px solid #000; padding: 8px;">Examinee Answer</th>
+                            <th style="border: 1px solid #000; padding: 8px;">Correct Key</th>
+                            <th style="border: 1px solid #000; padding: 8px;">Status</th>
+                            <th style="border: 1px solid #000; padding: 8px;">Academic Rationale</th>
+                        </tr>
+                        ${tableRows}
+                    </table>
+                </div>
+            `;
+            document.getElementById('wordExportTemplate').innerHTML = htmlExportString;
+        }
+
+        // --- CLIENT-SIDE DOC EXPORT ---
+        document.getElementById('downloadReportBtn').addEventListener('click', () => {
+            const content = document.getElementById('wordExportTemplate').innerHTML;
+            
+            // MS Office XML wrapper ensures CSS styles (like Times New Roman and tables) translate to MS Word
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Grading Report</title></head><body>";
+            const footer = "</body></html>";
+            const fullHTML = header + content + footer;
+            
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(fullHTML);
+            const anchor = document.createElement("a");
+            
+            document.body.appendChild(anchor);
+            anchor.href = source;
+            anchor.download = `Academic_Report_${studentProfile.id}.doc`;
+            anchor.click();
+            document.body.removeChild(anchor);
+        });
+
+    </script>
+</body>
+</html>
